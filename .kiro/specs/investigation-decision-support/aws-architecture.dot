@@ -1,0 +1,199 @@
+digraph InvestigationSystem {
+    // Graph settings
+    rankdir=TB;
+    compound=true;
+    newrank=true;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=1.2;
+    
+    // Node defaults
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11];
+    edge [fontname="Arial", fontsize=9];
+    
+    // Presentation Layer
+    subgraph cluster_presentation {
+        label="Presentation Layer";
+        style=filled;
+        color=lightblue;
+        fillcolor="#e1f5ff";
+        
+        UI [label="Web UI\nCase Management &\nVisualization", fillcolor="#b3d9ff", shape=box, style="rounded,filled"];
+    }
+    
+    // API Layer
+    subgraph cluster_api {
+        label="API Layer";
+        style=filled;
+        color=lightcoral;
+        fillcolor="#ffe1e1";
+        
+        APIGW [label="API Gateway\nREST Endpoints", fillcolor="#ffb3b3", shape=box, style="rounded,filled"];
+    }
+    
+    // Orchestration Layer
+    subgraph cluster_orchestration {
+        label="Orchestration Layer";
+        style=filled;
+        color=lightyellow;
+        fillcolor="#fffacd";
+        
+        SF [label="AWS Step Functions\nWorkflow Orchestration", fillcolor="#fff68f", shape=box, style="rounded,filled"];
+        EB [label="EventBridge\nEvent Routing", fillcolor="#fff68f", shape=box, style="rounded,filled"];
+    }
+    
+    // Agent Layer
+    subgraph cluster_agents {
+        label="Agent Layer - AWS Lambda Functions";
+        style=filled;
+        color=lightgreen;
+        fillcolor="#e1ffe1";
+        
+        subgraph cluster_agents_row1 {
+            rank=same;
+            style=invis;
+            EUS [label="Evidence\nUpload\nService", fillcolor="#b3ffb3", width=1.5];
+            DES [label="Document\nExtraction\nService", fillcolor="#b3ffb3", width=1.5];
+            CSS [label="Case\nStructuring\nService", fillcolor="#b3ffb3", width=1.5];
+            TA [label="Timeline\nAgent", fillcolor="#b3ffb3", width=1.5];
+        }
+        
+        subgraph cluster_agents_row2 {
+            rank=same;
+            style=invis;
+            GBA [label="Graph\nBuilder\nAgent", fillcolor="#b3ffb3", width=1.5];
+            HA [label="Hypothesis\nAgent", fillcolor="#b3ffb3", width=1.5];
+            EGA [label="Evidence\nGap\nAgent", fillcolor="#b3ffb3", width=1.5];
+            CD [label="Contradiction\nDetector", fillcolor="#b3ffb3", width=1.5];
+        }
+        
+        subgraph cluster_agents_row3 {
+            rank=same;
+            style=invis;
+            LPS [label="Location\nProbability\nService", fillcolor="#b3ffb3", width=1.5];
+            RGS [label="Report\nGeneration\nService", fillcolor="#b3ffb3", width=1.5];
+            ES [label="Explainability\nService", fillcolor="#b3ffb3", width=1.5];
+            AS [label="Audit\nService", fillcolor="#b3ffb3", width=1.5];
+        }
+    }
+    
+    // AI Layer
+    subgraph cluster_ai {
+        label="AI Layer";
+        style=filled;
+        color=lightpink;
+        fillcolor="#ffe1f0";
+        
+        BEDROCK [label="Amazon Bedrock\nGenAI Reasoning", fillcolor="#ffb3d9", shape=box, style="rounded,filled"];
+        TEXTRACT [label="Amazon Textract\nDocument Extraction", fillcolor="#ffb3d9", shape=box, style="rounded,filled"];
+        LOCATION [label="Amazon Location\nSpatial Analysis", fillcolor="#ffb3d9", shape=box, style="rounded,filled"];
+    }
+    
+    // Data Layer
+    subgraph cluster_data {
+        label="Data Layer";
+        style=filled;
+        color=lightseagreen;
+        fillcolor="#e1fff0";
+        
+        S3 [label="Amazon S3\nEvidence Storage", fillcolor="#b3ffd9", shape=cylinder];
+        NEPTUNE [label="Amazon Neptune\nRelationship Graph", fillcolor="#b3ffd9", shape=cylinder];
+        DDB [label="Amazon DynamoDB\nCase Metadata & Config", fillcolor="#b3ffd9", shape=cylinder];
+    }
+    
+    // Security & Monitoring
+    subgraph cluster_security {
+        label="Security & Monitoring Layer";
+        style=filled;
+        color=gold;
+        fillcolor="#fff9e1";
+        
+        IAM [label="AWS IAM\nAccess Control", fillcolor="#ffedb3", shape=octagon];
+        KMS [label="AWS KMS\nEncryption", fillcolor="#ffedb3", shape=octagon];
+        CW [label="CloudWatch\nLogging & Monitoring", fillcolor="#ffedb3", shape=octagon];
+    }
+    
+    // Main flow connections
+    UI -> APIGW [label="HTTPS", color=blue, penwidth=2];
+    APIGW -> SF [label="Trigger", color=blue, penwidth=2];
+    SF -> EB [label="Events", color=blue, penwidth=2];
+    
+    // EventBridge to Agents
+    EB -> EUS [color=green];
+    EB -> DES [color=green];
+    EB -> CSS [color=green];
+    EB -> TA [color=green];
+    EB -> GBA [color=green];
+    EB -> HA [color=green];
+    EB -> EGA [color=green];
+    EB -> CD [color=green];
+    EB -> LPS [color=green];
+    EB -> RGS [color=green];
+    
+    // Agent to Data Layer
+    EUS -> S3 [label="Store", color=darkgreen];
+    EUS -> DDB [label="Metadata", color=darkgreen];
+    DES -> S3 [label="Retrieve", color=darkgreen];
+    CSS -> DDB [label="Store", color=darkgreen];
+    TA -> DDB [label="Timeline", color=darkgreen];
+    GBA -> NEPTUNE [label="Graph", color=darkgreen];
+    HA -> DDB [label="Hypotheses", color=darkgreen];
+    EGA -> DDB [label="Gaps", color=darkgreen];
+    CD -> DDB [label="Contradictions", color=darkgreen];
+    LPS -> DDB [label="Locations", color=darkgreen];
+    RGS -> DDB [label="Reports", color=darkgreen];
+    RGS -> NEPTUNE [label="Query", color=darkgreen];
+    
+    // Agent to AI Layer
+    DES -> TEXTRACT [label="Extract", color=red];
+    CSS -> BEDROCK [label="Entities", color=red];
+    HA -> BEDROCK [label="Reason", color=red];
+    CD -> BEDROCK [label="Analyze", color=red];
+    LPS -> BEDROCK [label="Spatial", color=red];
+    LPS -> LOCATION [label="Routes", color=red];
+    
+    // Audit connections
+    EUS -> AS [style=dashed, color=gray];
+    DES -> AS [style=dashed, color=gray];
+    CSS -> AS [style=dashed, color=gray];
+    TA -> AS [style=dashed, color=gray];
+    GBA -> AS [style=dashed, color=gray];
+    HA -> AS [style=dashed, color=gray];
+    EGA -> AS [style=dashed, color=gray];
+    CD -> AS [style=dashed, color=gray];
+    LPS -> AS [style=dashed, color=gray];
+    RGS -> AS [style=dashed, color=gray];
+    
+    AS -> CW [label="Logs", color=orange];
+    AS -> S3 [label="Archive", color=orange];
+    
+    // Security connections
+    IAM -> APIGW [style=dashed, color=purple, label="AuthZ"];
+    IAM -> EUS [style=dashed, color=purple];
+    IAM -> DES [style=dashed, color=purple];
+    IAM -> CSS [style=dashed, color=purple];
+    KMS -> S3 [style=dashed, color=purple, label="Encrypt"];
+    KMS -> DDB [style=dashed, color=purple, label="Encrypt"];
+    
+    ES -> CW [label="Query", color=orange];
+    
+    // Legend
+    subgraph cluster_legend {
+        label="Legend";
+        style=filled;
+        color=gray;
+        fillcolor=white;
+        
+        leg1 [label="Data Flow", shape=plaintext];
+        leg2 [label="Event Flow", shape=plaintext];
+        leg3 [label="AI Service Call", shape=plaintext];
+        leg4 [label="Audit Trail", shape=plaintext];
+        leg5 [label="Security", shape=plaintext];
+        
+        leg1 -> leg2 [color=darkgreen, label=""];
+        leg2 -> leg3 [color=green, label=""];
+        leg3 -> leg4 [color=red, label=""];
+        leg4 -> leg5 [style=dashed, color=gray, label=""];
+        leg5 -> leg1 [style=dashed, color=purple, label=""];
+    }
+}

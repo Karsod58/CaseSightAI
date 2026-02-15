@@ -1,0 +1,39 @@
+digraph WorkflowSimple {
+    // Simple workflow diagram
+    rankdir=LR;
+    splines=polyline;
+    nodesep=1.2;
+    ranksep=2;
+    bgcolor=white;
+    
+    node [shape=box, style="rounded,filled", fontname="Arial Bold", fontsize=12, height=1.2, width=2.5];
+    edge [fontname="Arial Bold", fontsize=11, penwidth=3];
+    
+    // Workflow steps
+    START [label="📤 Upload\nCase Evidence", fillcolor="#42A5F5", fontcolor=white, shape=ellipse, width=2.5];
+    
+    STEP1 [label="1️⃣ Extract\nDocuments\n(Textract)", fillcolor="#66BB6A", fontcolor=white];
+    STEP2 [label="2️⃣ Structure\nCase Data\n(Bedrock)", fillcolor="#66BB6A", fontcolor=white];
+    STEP3 [label="3️⃣ Build\nTimeline\n(Lambda)", fillcolor="#66BB6A", fontcolor=white];
+    STEP4 [label="4️⃣ Create\nGraph\n(Neptune)", fillcolor="#66BB6A", fontcolor=white];
+    STEP5 [label="5️⃣ Generate\nHypotheses\n(Bedrock)", fillcolor="#66BB6A", fontcolor=white];
+    STEP6 [label="6️⃣ Find\nGaps & Issues\n(Lambda)", fillcolor="#66BB6A", fontcolor=white];
+    STEP7 [label="7️⃣ Create\nReport\n(Lambda)", fillcolor="#66BB6A", fontcolor=white];
+    
+    END [label="📊 View\nAnalysis Results", fillcolor="#EF5350", fontcolor=white, shape=ellipse, width=2.5];
+    
+    // Flow
+    START -> STEP1 [label="  Start  ", color="#42A5F5"];
+    STEP1 -> STEP2 [label="  Text  ", color="#66BB6A"];
+    STEP2 -> STEP3 [label="  Entities  ", color="#66BB6A"];
+    STEP3 -> STEP4 [label="  Events  ", color="#66BB6A"];
+    STEP4 -> STEP5 [label="  Relations  ", color="#66BB6A"];
+    STEP5 -> STEP6 [label="  Theories  ", color="#66BB6A"];
+    STEP6 -> STEP7 [label="  Findings  ", color="#66BB6A"];
+    STEP7 -> END [label="  Done  ", color="#EF5350"];
+    
+    // Legend
+    LEGEND [label="🔄 Sequential Processing\nEach step feeds into the next", shape=note, fillcolor="#FFF9C4", fontcolor=black, fontsize=11];
+    
+    LEGEND -> START [style=invis];
+}

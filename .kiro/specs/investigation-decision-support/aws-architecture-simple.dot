@@ -1,0 +1,112 @@
+digraph InvestigationSystemSimple {
+    // Graph settings for cleaner layout
+    rankdir=TB;
+    compound=true;
+    splines=polyline;
+    nodesep=1.0;
+    ranksep=1.5;
+    bgcolor=white;
+    
+    // Node defaults
+    node [shape=box, style="rounded,filled", fontname="Arial Bold", fontsize=12, height=0.8, width=2.5];
+    edge [fontname="Arial", fontsize=10, penwidth=2];
+    
+    // User Interface
+    USER [label="👤 Investigators\n(Web Interface)", fillcolor="#4A90E2", fontcolor=white, shape=box, style="rounded,filled", width=3];
+    
+    // API Gateway
+    API [label="🌐 API Gateway\n(REST API)", fillcolor="#E94B3C", fontcolor=white, width=3];
+    
+    // Orchestration
+    ORCHESTRATOR [label="⚙️ Step Functions\n(Workflow Engine)", fillcolor="#F5A623", fontcolor=white, width=3];
+    
+    // Core Processing Agents (simplified into groups)
+    subgraph cluster_processing {
+        label="🔧 Processing Layer (AWS Lambda)";
+        style=filled;
+        fillcolor="#E8F5E9";
+        color="#4CAF50";
+        penwidth=3;
+        fontsize=14;
+        fontname="Arial Bold";
+        
+        INGEST [label="📥 Evidence Ingestion\n• Upload Handler\n• Document Extractor", fillcolor="#81C784", fontcolor=white, width=3.5];
+        ANALYZE [label="🔍 Analysis Engine\n• Timeline Builder\n• Graph Constructor\n• Hypothesis Generator", fillcolor="#66BB6A", fontcolor=white, width=3.5];
+        DETECT [label="⚠️ Detection Services\n• Gap Analyzer\n• Contradiction Finder\n• Location Analyzer", fillcolor="#4CAF50", fontcolor=white, width=3.5];
+        REPORT [label="📊 Report Generator\n• Explainability\n• Audit Logger", fillcolor="#388E3C", fontcolor=white, width=3.5];
+    }
+    
+    // AI Services
+    subgraph cluster_ai {
+        label="🤖 AI Services";
+        style=filled;
+        fillcolor="#FCE4EC";
+        color="#E91E63";
+        penwidth=3;
+        fontsize=14;
+        fontname="Arial Bold";
+        
+        BEDROCK [label="Amazon Bedrock\n(GenAI Reasoning)", fillcolor="#F06292", fontcolor=white, width=3];
+        TEXTRACT [label="Amazon Textract\n(Document OCR)", fillcolor="#EC407A", fontcolor=white, width=3];
+    }
+    
+    // Data Storage
+    subgraph cluster_data {
+        label="💾 Data Storage";
+        style=filled;
+        fillcolor="#E0F7FA";
+        color="#00ACC1";
+        penwidth=3;
+        fontsize=14;
+        fontname="Arial Bold";
+        
+        S3 [label="Amazon S3\n(Evidence Files)", fillcolor="#4DD0E1", fontcolor=white, shape=cylinder, width=3];
+        NEPTUNE [label="Amazon Neptune\n(Relationship Graph)", fillcolor="#26C6DA", fontcolor=white, shape=cylinder, width=3];
+        DYNAMODB [label="Amazon DynamoDB\n(Case Metadata)", fillcolor="#00BCD4", fontcolor=white, shape=cylinder, width=3];
+    }
+    
+    // Security
+    subgraph cluster_security {
+        label="🔒 Security & Monitoring";
+        style=filled;
+        fillcolor="#FFF9C4";
+        color="#FBC02D";
+        penwidth=3;
+        fontsize=14;
+        fontname="Arial Bold";
+        
+        IAM [label="AWS IAM\n(Access Control)", fillcolor="#FDD835", fontcolor=black, width=2.5];
+        KMS [label="AWS KMS\n(Encryption)", fillcolor="#FDD835", fontcolor=black, width=2.5];
+        CLOUDWATCH [label="CloudWatch\n(Audit Logs)", fillcolor="#FDD835", fontcolor=black, width=2.5];
+    }
+    
+    // Main flow - simplified
+    USER -> API [label="  HTTPS  ", color="#4A90E2", penwidth=3, fontsize=11];
+    API -> ORCHESTRATOR [label="  Trigger  ", color="#E94B3C", penwidth=3, fontsize=11];
+    
+    ORCHESTRATOR -> INGEST [label="  1. Ingest  ", color="#F5A623", penwidth=3, fontsize=11];
+    INGEST -> ANALYZE [label="  2. Analyze  ", color="#66BB6A", penwidth=3, fontsize=11];
+    ANALYZE -> DETECT [label="  3. Detect  ", color="#4CAF50", penwidth=3, fontsize=11];
+    DETECT -> REPORT [label="  4. Report  ", color="#388E3C", penwidth=3, fontsize=11];
+    
+    // AI connections
+    INGEST -> TEXTRACT [label="Extract", color="#EC407A", style=dashed, penwidth=2];
+    ANALYZE -> BEDROCK [label="Reason", color="#F06292", style=dashed, penwidth=2];
+    DETECT -> BEDROCK [label="Analyze", color="#F06292", style=dashed, penwidth=2];
+    
+    // Data connections
+    INGEST -> S3 [label="Store", color="#4DD0E1", penwidth=2];
+    ANALYZE -> NEPTUNE [label="Build Graph", color="#26C6DA", penwidth=2];
+    ANALYZE -> DYNAMODB [label="Save Data", color="#00BCD4", penwidth=2];
+    DETECT -> DYNAMODB [label="Save Results", color="#00BCD4", penwidth=2];
+    REPORT -> DYNAMODB [label="Retrieve", color="#00BCD4", penwidth=2];
+    REPORT -> NEPTUNE [label="Query", color="#26C6DA", penwidth=2];
+    
+    // Security connections (simplified)
+    IAM -> API [style=dotted, color="#FDD835", penwidth=2, label="Authorize"];
+    KMS -> S3 [style=dotted, color="#FDD835", penwidth=2, label="Encrypt"];
+    REPORT -> CLOUDWATCH [label="Audit", color="#FDD835", penwidth=2];
+    
+    // Return path
+    REPORT -> USER [label="  Results  ", color="#388E3C", penwidth=3, fontsize=11, style=dashed];
+}

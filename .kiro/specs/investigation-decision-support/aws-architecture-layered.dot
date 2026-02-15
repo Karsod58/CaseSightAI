@@ -1,0 +1,115 @@
+digraph LayeredArchitecture {
+    // Clean layered architecture
+    rankdir=TB;
+    splines=false;
+    nodesep=0.5;
+    ranksep=1.2;
+    bgcolor=white;
+    
+    node [shape=box, style="rounded,filled", fontname="Arial Bold", fontsize=13, height=1, width=8];
+    edge [fontname="Arial", fontsize=11, penwidth=3];
+    
+    // Title
+    TITLE [label="Investigation Decision Support System\nAWS Architecture", shape=plaintext, fontsize=18, fontname="Arial Black"];
+    
+    // Layer 1: User Interface
+    subgraph cluster_layer1 {
+        label="Layer 1: User Interface";
+        style=filled;
+        fillcolor="#E3F2FD";
+        color="#1976D2";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        UI [label="👤 Web Application\nInvestigators access case management interface", fillcolor="#2196F3", fontcolor=white, height=1.2];
+    }
+    
+    // Layer 2: API Gateway
+    subgraph cluster_layer2 {
+        label="Layer 2: API Gateway";
+        style=filled;
+        fillcolor="#FFEBEE";
+        color="#C62828";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        API [label="🌐 Amazon API Gateway\nRESTful API endpoints with authentication", fillcolor="#E53935", fontcolor=white, height=1.2];
+    }
+    
+    // Layer 3: Orchestration
+    subgraph cluster_layer3 {
+        label="Layer 3: Workflow Orchestration";
+        style=filled;
+        fillcolor="#FFF3E0";
+        color="#E65100";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        STEP [label="⚙️ AWS Step Functions\nCoordinates multi-step analysis workflow", fillcolor="#FF6F00", fontcolor=white, height=1.2];
+    }
+    
+    // Layer 4: Processing
+    subgraph cluster_layer4 {
+        label="Layer 4: Processing Services (AWS Lambda)";
+        style=filled;
+        fillcolor="#E8F5E9";
+        color="#2E7D32";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        LAMBDA [label="🔧 12 Microservices\nEvidence Upload • Document Extraction • Case Structuring\nTimeline Builder • Graph Constructor • Hypothesis Generator\nGap Analyzer • Contradiction Detector • Location Analyzer\nReport Generator • Explainability • Audit Logger", fillcolor="#43A047", fontcolor=white, height=2];
+    }
+    
+    // Layer 5: AI Services
+    subgraph cluster_layer5 {
+        label="Layer 5: AI & Machine Learning";
+        style=filled;
+        fillcolor="#FCE4EC";
+        color="#AD1457";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        AI [label="🤖 Amazon Bedrock (GenAI) • Amazon Textract (OCR)\nAmazon Location Service (Spatial Analysis)", fillcolor="#D81B60", fontcolor=white, height=1.5];
+    }
+    
+    // Layer 6: Data Storage
+    subgraph cluster_layer6 {
+        label="Layer 6: Data Storage";
+        style=filled;
+        fillcolor="#E0F7FA";
+        color="#00838F";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        DATA [label="💾 Amazon S3 (Evidence Files)\nAmazon Neptune (Relationship Graphs)\nAmazon DynamoDB (Case Metadata & Config)", fillcolor="#00ACC1", fontcolor=white, height=1.5];
+    }
+    
+    // Layer 7: Security
+    subgraph cluster_layer7 {
+        label="Layer 7: Security & Compliance";
+        style=filled;
+        fillcolor="#FFFDE7";
+        color="#F57F17";
+        penwidth=4;
+        fontsize=15;
+        fontname="Arial Bold";
+        
+        SEC [label="🔒 AWS IAM (Access Control) • AWS KMS (Encryption)\nCloudWatch (Audit Logs) • CloudTrail (API Monitoring)", fillcolor="#FBC02D", fontcolor=black, height=1.5];
+    }
+    
+    // Flow connections
+    TITLE -> UI [style=invis];
+    UI -> API [label="HTTPS Requests", color="#1976D2", penwidth=4];
+    API -> STEP [label="Trigger Workflow", color="#C62828", penwidth=4];
+    STEP -> LAMBDA [label="Execute Services", color="#E65100", penwidth=4];
+    LAMBDA -> AI [label="AI Processing", color="#AD1457", penwidth=4, style=dashed];
+    LAMBDA -> DATA [label="Store & Retrieve", color="#00838F", penwidth=4];
+    SEC -> LAMBDA [label="Secure & Monitor", color="#F57F17", penwidth=3, style=dotted, dir=both];
+    DATA -> UI [label="Results", color="#00ACC1", penwidth=4, style=dashed, constraint=false];
+}
